@@ -22,7 +22,7 @@ cat lista_genomas.txt | while read -r line; do
 done
 
 echo "Archivos CSV generados"
-
+#############
 conda activate hybracter
 
 #ENSAMBLE
@@ -49,17 +49,95 @@ while read -r line; do
 done < lista_genomas.txt
 
 conda deactivate
-rm lista_genomas.txt
+
 mkdir ensambles_hybracter
 
 cp *_hybracter/FINAL_OUTPUT/*complete/*.fasta ensambles_hybracter/
 
 cd ensambles_hybracter
 
-echo "Proceso terminado"
+
+####
+conda activate gtdbtk-2.7.1
+
+conda env config vars set GTDBTK_DATA_PATH=/data/databases/GTDB/current
+conda deactivate
+
+conda activate gtdbtk-2.7.1
+
+gtdbtk classify_wf --genome_dir . --out_dir taxonomy/ --cpus 35 --force --prefix SU_PREFIJO --pplacer_cpus 10 --extension fasta
+# --pplacer_cpus 10 deben ser 10 para no saturar el sistema
+
+###
+
+conda activate quast
+quast.py *.fasta -o quast -t 30 --circos 
+conda deactivate 
+
+########
+conda activate checkm2
+checkm2 predict --threads 43 -x fasta --force --input . --output-directory checkm2/
+conda deactivate 
+
+##########
+conda activate prokka
 
 
 
+rm lista_genomas.txt
 
+##################
+
+echo "Introduce el genero del organismo analizado: "
+read genero
+echo "El genero es: " $genero
+fasta_DIR=.
+
+# Usamos un bucle while. Toma los las lineas de la lista generada en y da la orden.
+# Entre comillas la orden solo toma el nombre y se lo pega a algo, funciona bien para nombrar archivos generados.
+# Sin comillas queda como input directamente para el comando.
+cat lista_genomas.txt | while read line;do
+    echo "procesando " $line
+    prokka "$line" --outdir $genero --prefix "$line" --force --cpus 40
+    echo "Listo, ya quedó anotado " $line
+done
+
+echo "Se anotaron todos sus genomas."
+
+###############
+# Pedimos al usuario que ingrese el archivo para hacer metricas
+chmod -R 777 $genero
+cd $genero
+
+#### HAY QUE CAMBIAR PERMISOS DE LA CARPETA QUE GENERA; LO HACE POR DOCKER
+echo "Se calculan las metricas de: " *.gbk
+
+# localizar ribosomales
+echo "Numero de ribosomales" >> metricas.txt
+grep -E "S ribosomal RNA" *.gbk | grep -v -E -c "note=\"aligned only" >> metricas.txt
+
+echo "5S rRNA" >> metricas.txt
+grep -c "product=\"5S ribosomal RNA" *.gbk >> metricas.txt
+
+echo "16s rRNA" >> metricas.txt
+grep -c "product=\"16S ribosomal RNA" *.gbk >> metricas.txt
+
+echo "23s rRNA" >> metricas.txt
+grep -c "product=\"23S ribosomal RNA" *.gbk >> metricas.txt
+echo " " >> metricas.txt
+
+# CDS
+echo "Numero de CDS" >> metricas.txt
+grep -c "CDS             " *.gbk >> metricas.txt
+echo " " >> metricas.txt
+
+# Contigs
+echo "Numero de contigs" >> metricas.txt
+grep -c "LOCUS" *.gbk >> metricas.txt
+echo " " >> metricas.txt
+
+# Metricas de ensamble
+#echo "Calidad de ensamble" >> metricas.txt
+#more ../quast/report.txt >> metricas.txt
 
 echo "Proceso terminado"
