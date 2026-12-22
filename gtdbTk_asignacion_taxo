@@ -1,6 +1,11 @@
-conda activate gtdbtk_2.1.1
+conda activate gtdbtk-2.7.1
 
-gtdbtk classify_wf --genome_dir . --out_dir gtdbtk_conda/ --cpus 35 --force --prefix get_genome --pplacer_cpus 10 --skip_ani_screen --extension fasta
+conda env config vars set GTDBTK_DATA_PATH=/data/databases/GTDB/current
+conda deactivate
+
+conda activate gtdbtk-2.7.1
+
+gtdbtk classify_wf --genome_dir . --out_dir taxonomy/ --cpus 35 --force --prefix mobulas_neisseria --pplacer_cpus 10 --extension fasta
 # --pplacer_cpus 10 deben ser 10 para no saturar el sistema
 
 
