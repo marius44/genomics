@@ -49,9 +49,17 @@ while read -r line; do
 done < lista_genomas.txt
 
 conda deactivate
+rm lista_genomas.txt
+mkdir ensambles_hybracter
+
+cp *_hybracter/FINAL_OUTPUT/*complete/*.fasta ensambles_hybracter/
+
+cd ensambles_hybracter
 
 echo "Proceso terminado"
 
-rm lista_genomas.txt
+
+
+
 
 echo "Proceso terminado"
