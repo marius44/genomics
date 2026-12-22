@@ -5,7 +5,7 @@ conda deactivate
 
 conda activate gtdbtk-2.7.1
 
-gtdbtk classify_wf --genome_dir . --out_dir taxonomy/ --cpus 35 --force --prefix mobulas_neisseria --pplacer_cpus 10 --extension fasta
+gtdbtk classify_wf --genome_dir . --out_dir taxonomy/ --cpus 35 --force --prefix SU_PREFIJO --pplacer_cpus 10 --extension fasta
 # --pplacer_cpus 10 deben ser 10 para no saturar el sistema
 
 
