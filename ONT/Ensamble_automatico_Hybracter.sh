@@ -69,24 +69,23 @@ gtdbtk classify_wf --genome_dir . --out_dir taxonomy/ --cpus 35 --force --prefix
 # --pplacer_cpus 10 deben ser 10 para no saturar el sistema
 
 ###
-
+mkdir quast
 conda activate quast
 quast.py *.fasta -o quast -t 30 --circos 
 conda deactivate 
 
 ########
 conda activate checkm2
+mkdir checkm2
 checkm2 predict --threads 43 -x fasta --force --input . --output-directory checkm2/
 conda deactivate 
 
 ##########
 conda activate prokka
 
+echo "Haciendo lista de genomas "
+ls *.fasta >> lista_genomas.txt
 
-
-rm lista_genomas.txt
-
-##################
 
 echo "Introduce el genero del organismo analizado: "
 read genero
@@ -103,6 +102,8 @@ cat lista_genomas.txt | while read line;do
 done
 
 echo "Se anotaron todos sus genomas."
+
+conda deactivate
 
 ###############
 # Pedimos al usuario que ingrese el archivo para hacer metricas
@@ -139,5 +140,6 @@ echo " " >> metricas.txt
 # Metricas de ensamble
 #echo "Calidad de ensamble" >> metricas.txt
 #more ../quast/report.txt >> metricas.txt
-
+#######
+rm lista_genomas.txt
 echo "Proceso terminado"
