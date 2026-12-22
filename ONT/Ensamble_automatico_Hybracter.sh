@@ -1,4 +1,6 @@
 #!/bin/bash
+# Inicializar Conda
+source /opt/conda/etc/profile.d/conda.sh
 
 echo "Hola, haré la lista de genomas"
 ls *.fastq > lista_genomas.txt
@@ -20,6 +22,8 @@ cat lista_genomas.txt | while read -r line; do
 done
 
 echo "Archivos CSV generados"
+
+conda activate hybracter
 
 #ENSAMBLE
 echo "Iniciando ensamblajes con Hybracter"
@@ -43,6 +47,8 @@ while read -r line; do
     fi
 
 done < lista_genomas.txt
+
+conda deactivate
 
 echo "Proceso terminado"
 
